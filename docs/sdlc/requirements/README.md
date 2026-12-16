@@ -5,146 +5,123 @@
 <!-- sdlc:auto:start narrative -->
 ## Summary
 
-### REQ-STACK-001 · approved · source: requirements:technology_stack
+### REQ-TECH-001 · approved · source: requirements:technology-stack
 
-Approved technology stack: FastAPI backend, PostgreSQL 16 database, React 19 frontend, hosted on AWS.
+Product owner approved a fixed stack: FastAPI backend, AWS cloud, PostgreSQL database, React frontend. Design must use exactly these, no substitutions.
 
-Product owner approved an exact stack, not to be substituted: Backend FastAPI 0.115 (lean fit for serving recipes, search/filter, and admin CRUD plus uploads); Cloud AWS (hosts app, database, and S3 photo storage with a global CDN for fast worldwide delivery); Database PostgreSQL 16 (structured recipe records, native category/difficulty/time filtering, built-in full-text keyword search, avoiding a separate search service); Frontend React 19 (responsive public reading experience -- recipe pages, browsing, search, filters, print view -- plus a form-driven admin editing area).
+Backend: FastAPI 0.115 - lean fit for serving published recipes, keyword search, difficulty/time filters, and admin CRUD/publish/photo-upload actions. Cloud: AWS - single home for app, database and photos (S3) plus a global CDN for fast recipe pages worldwide, low cost at small scale. Database: PostgreSQL 16 - recipes fit structured tables; native full-text search and column filtering cover discovery without a separate search service. Frontend: React 19 - handles both the public reading experience (pages, browsing, search, filters, print view) and a form-driven admin editing area.
 
 ### REQ-SVC-001 · approved · source: requirements:services
 
-Amazon S3 is the approved file storage service for admin-uploaded recipe photos.
+One external runtime service approved: Amazon S3 for storing admin-uploaded recipe photos.
 
-Service: Amazon S3 (SaaS). Env vars required: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION, S3_BUCKET. Rationale: the admin uploads one or more photos per recipe; S3 stores image files durably and cheaply and serves them fast, keeping large files out of the database. API keys needed by the app: AWS_ACCESS_KEY_ID, AWS_REGION, AWS_SECRET_ACCESS_KEY, S3_BUCKET (use placeholders such as <aws-access-key-id> at setup, never real values in docs).
-
-**Related:** NFR-007, NFR-010
+File storage: Amazon S3 (SaaS). Required env vars: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION, S3_BUCKET. Rationale: admin uploads one or more photos per recipe; S3 holds image files durably and cheaply, serving them fast while keeping large files out of the database. API keys needed by the app: AWS_ACCESS_KEY_ID, AWS_REGION, AWS_SECRET_ACCESS_KEY, S3_BUCKET (store as <aws-access-key-id>, <aws-secret-access-key>, <aws-region>, <s3-bucket> - never literal values).
 
 ### REQ-SCOPE-001 · approved · source: requirements:scope
 
-Delivery scope is lightweight: a public recipe-reading site plus a single-admin editing area, with comments/ratings explicitly excluded.
+Delivery scope is lightweight: a responsive public recipe site plus a single-admin management area, explicitly excluding comments/ratings, payments, native apps and email sending.
 
-In scope: public recipe pages with photos/ingredients/steps; recipe details (difficulty, prep/cook time, servings); browse by category; keyword search; filter by difficulty/time; protected admin sign-in; create/edit/delete recipes; photo uploads to S3; publish/unpublish; category management; print-friendly view; copy-link and social share (no email sending); responsive layout for desktop and mobile; single administrator account only; free access with no payments or subscriptions; responsive web app only (no native app). Out of scope: visitor comments and ratings on recipes -- not to be designed or built. Requirements version 1, status approved.
+In scope: public recipe pages with photos/ingredients/steps; difficulty, prep/cook time and servings detail; category browsing; keyword search; difficulty/time filters; protected admin sign-in; recipe create/edit/delete; photo uploads to S3; publish/unpublish; category management; print-friendly view; copy-link and social share (no email); responsive desktop/mobile layout; single administrator account only; free access with no payments; responsive web app only (no native app). Out of scope - explicitly not to be designed or built: visitor comments and ratings on recipes.
 
-### REQ-FEAT-VIEWING · approved · source: requirements:functional:viewing_recipes
+### REQ-FEAT-VIEWING-001 · approved · source: requirements:functional:viewing-recipes
 
-Visitors can view full published recipes, including multiple photos, with no account required; unpublished/missing recipes show no content.
+Visitors can read any published recipe's full details with no account, while unpublished/missing recipes show a clear not-available response.
 
-- View a full recipe: open a published recipe to see title, photo(s), short description, ingredients, step-by-step instructions, category, difficulty, prep/cook time, servings; each photo in a multi-photo recipe can be viewed.
-- Hide unavailable recipes: unpublished or nonexistent recipes show no content and return a clear not-available/not-found response.
-- Read without an account: any published recipe is readable with no sign-up, login, or request for personal data.
+View a full recipe: anyone can open a published recipe and see title, photo(s) (each viewable when multiple), short description, ingredients, steps, category, difficulty, prep/cook time and servings. Hide unavailable recipes: unpublished or non-existent recipes show no content and return a clear not-available/not-found response. Read without an account: visitors read freely with no sign-up, login, or personal-data request.
 
-**Related:** NFR-005, NFR-006
+### REQ-FEAT-FINDING-001 · approved · source: requirements:functional:finding-recipes
 
-### REQ-FEAT-FINDING · approved · source: requirements:functional:finding_recipes
+Visitors discover published recipes via keyword search, category browsing, and difficulty/time filters, each with clear empty-state handling and unpublished recipes always excluded.
 
-Visitors can find recipes via keyword search, category browsing, and difficulty/time filters, all scoped to published recipes only.
+Keyword search: search by title or description across published recipes; shows matching list with links, or a clear 'no results' message; unpublished recipes never appear. Browse by category: select a category (e.g. cakes, breads) to see its published recipes; empty category shows an empty-state message, not an error. Filter by difficulty and time: narrow a list or category by difficulty and prep/cook time, with a way to clear filters back to the full list.
 
-- Keyword search: search by title or description; matching published recipes link to their pages; clear 'no results' message when nothing matches; unpublished recipes never appear.
-- Browse by category: select a category (e.g. cakes, breads) to see its published recipes; empty-state message when a category has none.
-- Filter by difficulty and time: narrow a list or category by difficulty and/or prep/cook time; filters can be cleared to restore the full list.
+### REQ-FEAT-PRINTSHARE-001 · approved · source: requirements:functional:print-share
 
-**Related:** NFR-005
+Visitors can print a clean recipe view and share the recipe's public URL via copy-link or social share, with no email-sending feature.
 
-### REQ-FEAT-PRINTSHARE · approved · source: requirements:functional:print_and_share
+Print-friendly recipe view: prints title, ingredients, instructions, difficulty, prep/cook time and servings, excluding site navigation and non-essential elements. Copy link and social share: visitors can copy the recipe's public URL or share it to a social platform; only these two sharing mechanisms are offered, no email sending.
 
-Visitors get a print-friendly recipe view and can share recipe links via copy-link or social platforms, with no email sending.
+### REQ-FEAT-ADMINAUTH-001 · approved · source: requirements:functional:admin-sign-in
 
-- Print-friendly recipe view: prints title, ingredients, instructions, difficulty, prep/cook time, servings, without navigation or non-essential elements.
-- Copy link and social share: copy a recipe's public URL or share to a chosen social platform; only these two sharing options are offered, no email sending.
+The single administrator signs in with email/password to reach a protected admin area; access ends on sign-out or session expiry.
 
-### REQ-FEAT-ADMINAUTH · approved · source: requirements:functional:admin_sign_in
+Admin sign-in: administrator signs in with email and password; an incorrect email or password keeps them signed out with an error that does not reveal which field was wrong. Protected admin access: admin area and all actions reachable only while signed in, otherwise access is denied and the user is sent to sign in; expiry or sign-out ends access until re-authentication.
 
-A single administrator signs in with email/password to reach a protected admin area; access ends on sign-out or session expiry.
+### REQ-FEAT-RECIPEMGMT-001 · approved · source: requirements:functional:managing-recipes
 
-- Admin sign-in: sign in with email and password; an incorrect email or password keeps the admin signed out with an error that does not reveal which field was wrong.
-- Protected admin access: the admin area and its actions are reachable only while signed in; otherwise access is denied and the person is sent to sign in; session expiry or sign-out ends access until re-authentication.
+The administrator has full CRUD over recipes, photo upload/removal to S3, and publish/unpublish control over public visibility.
 
-**Related:** NFR-001, NFR-002, NFR-003, NFR-004
+Create a recipe: title, short description, ingredients, steps, category, difficulty, prep/cook time, servings; required-field validation blocks save and shows missing fields; new recipes stay hidden until published. Edit a recipe: any field can be changed and saved; published recipes reflect changes immediately. Delete a recipe: deletion requires confirmation; cancelling leaves the recipe untouched; deletion removes it from admin list and public site. Upload and remove photos: one or more images stored in Amazon S3 and shown with the recipe; non-image files are rejected with an explanatory message; photos can be removed. Publish and unpublish: publishing makes a recipe visible on the public site, search, category browsing and filters; unpublishing removes it from all of those while remaining editable.
 
-### REQ-FEAT-MANAGERECIPES · approved · source: requirements:functional:managing_recipes
+### REQ-FEAT-CATEGORYMGMT-001 · approved · source: requirements:functional:managing-categories
 
-The administrator can create, edit, delete, photograph, and publish/unpublish recipes.
+The administrator can create, rename and delete recipe categories, with a confirmation warning before deleting a category that has recipes assigned.
 
-- Create a recipe: enter title, short description, ingredients, instructions, category, difficulty, prep/cook time, servings; appears in admin list; required-field validation blocks save and flags missing fields; stays hidden from the public until published.
-- Edit a recipe: change any field and save; published recipes' public pages reflect changes.
-- Delete a recipe: delete after confirmation, removing from admin list and public site; cancelling leaves it untouched.
-- Upload and remove photos: upload one or more images stored in Amazon S3 and shown with the recipe; remove a photo to stop showing it; unsupported file types are rejected with an explanatory message.
-- Publish and unpublish recipes: publishing makes a recipe visible on the public site and in search/category/filters; unpublishing removes it from public view and discovery while remaining editable in admin.
+Manage categories: create, rename, and delete categories used to classify and browse recipes. Deleting a category with assigned recipes warns about the affected recipes and proceeds only after confirmation.
 
-**Related:** NFR-007, NFR-010
+### REQ-FEAT-PLATFORM-001 · approved · source: requirements:functional:platform-access
 
-### REQ-FEAT-MANAGECATEGORIES · approved · source: requirements:functional:managing_categories
+The site is a responsive web app usable on desktop and mobile with no horizontal scrolling, and is entirely free with no payment prompts.
 
-The administrator manages recipe categories used for classification and browsing.
+Responsive layout: site adapts to device; mobile stays usable without horizontal scrolling, desktop makes appropriate use of wider screens. Free access with no payments: browsing, search, viewing, printing and sharing never prompt for payment, subscription or billing details.
 
-- Manage categories: create, rename, and delete categories used to classify and browse recipes. Deleting a category that has recipes assigned warns about the affected recipes and proceeds only after confirmation.
+### NFR-001 · approved · source: requirements:NFR-001
 
-### REQ-FEAT-PLATFORM · approved · source: requirements:functional:platform_and_access
-
-The site is a responsive, free-to-use web app for desktop and mobile browsers with no payments ever requested.
-
-- Responsive layout: adapts to device so recipes and browsing remain usable on mobile without horizontal scrolling, and makes appropriate use of wider desktop screens.
-- Free access with no payments: visitors can browse, search, view, print, and share recipes without ever being asked to pay, subscribe, or enter billing details.
-
-**Related:** NFR-008, NFR-009
-
-### NFR-001 · approved · source: requirements:nfr:NFR-001
-
-[security] Admin passwords must be stored hashed, never in plain text.
+[security] Admin passwords must be stored only in hashed form, never in plain text.
 
 The administrator's password is stored only in hashed form and never in plain text.
 
-### NFR-002 · approved · source: requirements:nfr:NFR-002
+### NFR-002 · approved · source: requirements:NFR-002
 
-[security] Sign-in failures must not reveal which field was wrong.
+[security] Failed sign-in must not reveal whether email or password was wrong.
 
 A failed sign-in keeps the administrator signed out and shows an error that does not reveal whether the email or the password was wrong.
 
-### NFR-003 · approved · source: requirements:nfr:NFR-003
+### NFR-003 · approved · source: requirements:NFR-003
 
-[security] Every admin page and action requires sign-in.
+[security] Every admin page and action requires an active sign-in session.
 
 Every admin page and admin action is accessible only while signed in; anyone not signed in is denied access and directed to sign in.
 
-### NFR-004 · approved · source: requirements:nfr:NFR-004
+### NFR-004 · approved · source: requirements:NFR-004
 
-[security] Sessions must end on sign-out or expiry.
+[security] Admin access ends on sign-out or session expiry, requiring re-authentication.
 
 When the administrator signs out or the session expires, admin access ends and they must sign in again to continue.
 
-### NFR-005 · approved · source: requirements:nfr:NFR-005
+### NFR-005 · approved · source: requirements:NFR-005
 
-[privacy] Only published recipes are ever exposed publicly.
+[privacy] Only published recipes may ever be exposed publicly, in search, browsing or filters.
 
-Unpublished recipes and admin-only content are never shown on the public site or in search, category browsing, or filter results; only published recipes are exposed to visitors.
+Unpublished recipes and admin-only content are never shown on the public site or in search, category browsing or filter results; only published recipes are exposed to visitors.
 
-### NFR-006 · approved · source: requirements:nfr:NFR-006
+### NFR-006 · approved · source: requirements:NFR-006
 
-[privacy] No visitor personal data is collected.
+[privacy] The public site collects no visitor personal data and requires no account.
 
-The public site collects no personal data from visitors and requires no account, registration, or login to read recipes.
+The public site collects no personal data from visitors and requires no account, registration or login to read recipes.
 
-### NFR-007 · approved · source: requirements:nfr:NFR-007
+### NFR-007 · approved · source: requirements:NFR-007
 
-[security] Photo uploads are limited to supported image types.
+[security] Photo uploads are restricted to supported image types, with rejection messaging for others.
 
 Photo uploads accept only supported image files; any other file type is rejected with an explanatory message.
 
-### NFR-008 · approved · source: requirements:nfr:NFR-008
+### NFR-008 · approved · source: requirements:NFR-008
 
-[compatibility] Site must work on current desktop and mobile browsers.
+[compatibility] The site must work and stay usable on current desktop and mobile browsers.
 
 The responsive website works and remains usable on current desktop and mobile browsers, with mobile layouts avoiding horizontal scrolling.
 
-### NFR-009 · approved · source: requirements:nfr:NFR-009
+### NFR-009 · approved · source: requirements:NFR-009
 
-[performance] Recipe pages and photos must load fast worldwide via a CDN.
+[performance] Recipe pages and photos must load quickly worldwide via a global CDN.
 
 Published recipe pages and their photos load quickly for visitors anywhere in the world, served through a global content delivery network.
 
-### NFR-010 · approved · source: requirements:nfr:NFR-010
+### NFR-010 · approved · source: requirements:NFR-010
 
-[availability] Recipe photos are stored durably in S3.
+[availability] Recipe photos are stored durably in Amazon S3.
 
 Uploaded recipe photos are stored durably in Amazon S3 so they remain available to serve with their recipes.
 <!-- sdlc:auto:end narrative -->

@@ -11,14 +11,14 @@ Which Backend technology does the project use? Decided in architecture v1.
 ## Considered Options
 
 - FastAPI 0.115
-- Django REST Framework
 - Flask
+- Express
 
 ## Decision Outcome
 
-Chosen option: FastAPI 0.115, because Lean, fast-to-build API that exactly fits serving published recipes, keyword/filter queries and single-admin CRUD with S3 uploads and opaque session auth.
+Chosen option: FastAPI 0.115, because Approved stack. FastAPI 0.115 is a lean fit for this small API: public read/search/filter endpoints over published recipes and authenticated admin CRUD, publish/unpublish, photo upload and category management, with Pydantic validation covering required-field checks.
 
 ## Consequences
 
-Minimal framework means auth sessions, file validation and S3 wiring are assembled explicitly, which is appropriate for this small scope.
+Async framework adds minimal overhead for modest traffic; file uploads need the python-multipart dependency, and opaque Bearer sessions are implemented in-app rather than via a managed auth service.
 <!-- sdlc:auto:end adr -->

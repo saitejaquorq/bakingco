@@ -9,11 +9,11 @@ Pushes to `main` run `.github/workflows/deploy.yml`, which builds the API image 
 <!-- sdlc:auto:start environments -->
 | Name | Service | Runtime | Scaling | Environment |
 |---|---|---|---|---|
-| Web SPA Origin | S3 static website + CloudFront | React 19 static build | CDN edge caching, serverless | dev |
-| API Service | AWS App Runner | FastAPI 0.115 on Python container | 1 instance in dev, auto-scale on request volume | dev |
-| Database | Amazon RDS for PostgreSQL | PostgreSQL 16 | single small instance in dev | dev |
-| Photo Bucket | Amazon S3 | Object storage | managed, durable | dev |
-| Photo CDN | Amazon CloudFront | CDN distribution over S3 | global edge locations | dev |
+| Web App (SPA) | S3 static hosting + CloudFront | Static React 19 build | CDN edge caching | dev |
+| Recipe API | FastAPI container | Python 3.12 / Uvicorn, FastAPI 0.115 | Single small instance for dev | dev |
+| Recipe Database | Amazon RDS for PostgreSQL | PostgreSQL 16 | Single instance for dev | dev |
+| Photo Storage | Amazon S3 | S3 bucket | Managed, durable object storage | dev |
+| CDN | Amazon CloudFront | Global edge network | Auto edge scaling | dev |
 <!-- sdlc:auto:end environments -->
 
 <!-- sdlc:auto:start live -->
@@ -23,15 +23,15 @@ _Not deployed yet._
 <!-- sdlc:auto:start topology -->
 ```mermaid
 graph LR
-  n_Web_SPA_Origin["Web SPA Origin<br/>S3 static website + CloudFront"]
-  n_API_Service["API Service<br/>AWS App Runner"]
-  n_Database["Database<br/>Amazon RDS for PostgreSQL"]
-  n_Photo_Bucket["Photo Bucket<br/>Amazon S3"]
-  n_Photo_CDN["Photo CDN<br/>Amazon CloudFront"]
-  n_Web_SPA_Origin -->|"HTTPS"| n_API_Service
-  n_Web_SPA_Origin -->|"HTTPS"| n_Photo_CDN
-  n_API_Service -->|"PostgreSQL/TLS"| n_Database
-  n_API_Service -->|"HTTPS"| n_Photo_Bucket
-  n_Photo_CDN -->|"HTTPS"| n_Photo_Bucket
+  n_Web_App__SPA_["Web App (SPA)<br/>S3 static hosting + CloudFront"]
+  n_Recipe_API["Recipe API<br/>FastAPI container"]
+  n_Recipe_Database["Recipe Database<br/>Amazon RDS for PostgreSQL"]
+  n_Photo_Storage["Photo Storage<br/>Amazon S3"]
+  n_CDN["CDN<br/>Amazon CloudFront"]
+  n_Web_App__SPA_ -->|"HTTPS"| n_CDN
+  n_CDN -->|"HTTPS"| n_Photo_Storage
+  n_Web_App__SPA_ -->|"HTTPS"| n_Recipe_API
+  n_Recipe_API -->|"TCP/TLS (PostgreSQL)"| n_Recipe_Database
+  n_Recipe_API -->|"HTTPS"| n_Photo_Storage
 ```
 <!-- sdlc:auto:end topology -->
