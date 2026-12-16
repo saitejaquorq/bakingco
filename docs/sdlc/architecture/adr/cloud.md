@@ -11,14 +11,14 @@ Which Cloud technology does the project use? Decided in architecture v1.
 ## Considered Options
 
 - AWS
-- Google Cloud
+- GCP
 - Azure
 
 ## Decision Outcome
 
-Chosen option: AWS, because Approved stack. AWS hosts the app, RDS PostgreSQL and S3 photo storage in one place, with CloudFront as the global CDN keeping recipe pages and images fast worldwide at low cost for a modest audience.
+Chosen option: AWS, because Default reference cloud for hosting the API, database, and static frontend.
 
 ## Consequences
 
-Single-cloud coupling, but it matches the approved S3 storage and keeps operations simple and inexpensive at small traffic.
+Vendor-specific service configuration.
 <!-- sdlc:auto:end adr -->

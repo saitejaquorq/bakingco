@@ -5,232 +5,11 @@ info:
   version: architecture-v1
   description: Designed API from the approved architecture (not extracted from code).
 paths:
-  /admin/categories:
-    post:
-      summary: Create a category
-      description: Create a category
-      operationId: post_admin_categories
-      parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              description: '{ name }'
-      responses:
-        '200':
-          description: 201 category
-      security:
-      - bearerAuth: []
-  /admin/categories/{id}:
-    put:
-      summary: Rename a category
-      description: Rename a category
-      operationId: put_admin_categories_id
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              description: '{ name }'
-      responses:
-        '200':
-          description: 200 category
-      security:
-      - bearerAuth: []
-    delete:
-      summary: Delete a category; requires confirm flag when recipes are assigned
-      description: Delete a category; requires confirm flag when recipes are assigned
-      operationId: delete_admin_categories_id
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: 204 no content; 409 with affected-recipe warning when assigned
-            and not confirmed
-      security:
-      - bearerAuth: []
-  /admin/recipes:
-    get:
-      summary: List all recipes (published and unpublished) for the admin
-      description: List all recipes (published and unpublished) for the admin
-      operationId: get_admin_recipes
-      parameters: []
-      responses:
-        '200':
-          description: 200 array of recipe summaries
-      security:
-      - bearerAuth: []
-    post:
-      summary: Create a recipe (saved unpublished); validates required fields
-      description: Create a recipe (saved unpublished); validates required fields
-      operationId: post_admin_recipes
-      parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              description: '{ title, short_description, ingredients[], steps[], category_id,
-                difficulty, prep_time_minutes, cook_time_minutes, servings }'
-      responses:
-        '200':
-          description: 201 created recipe; 422 with missing required fields
-      security:
-      - bearerAuth: []
-  /admin/recipes/{id}:
-    get:
-      summary: Get any recipe for editing
-      description: Get any recipe for editing
-      operationId: get_admin_recipes_id
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: 200 recipe detail; 404 when missing
-      security:
-      - bearerAuth: []
-    put:
-      summary: Edit an existing recipe's fields
-      description: Edit an existing recipe's fields
-      operationId: put_admin_recipes_id
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              description: '{ recipe fields }'
-      responses:
-        '200':
-          description: 200 updated recipe; 422 on validation error
-      security:
-      - bearerAuth: []
-    delete:
-      summary: Delete a recipe after admin confirmation
-      description: Delete a recipe after admin confirmation
-      operationId: delete_admin_recipes_id
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: 204 no content
-      security:
-      - bearerAuth: []
-  /admin/recipes/{id}/photos:
-    post:
-      summary: Upload one supported image for a recipe; stores it in S3
-      description: Upload one supported image for a recipe; stores it in S3
-      operationId: post_admin_recipes_id_photos
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              description: multipart/form-data file
-      responses:
-        '200':
-          description: 201 photo reference; 400 when file is not a supported image
-      security:
-      - bearerAuth: []
-  /admin/recipes/{id}/photos/{photo_id}:
-    delete:
-      summary: Remove a recipe photo so it is no longer shown
-      description: Remove a recipe photo so it is no longer shown
-      operationId: delete_admin_recipes_id_photos_photo_id
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: photo_id
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: 204 no content
-      security:
-      - bearerAuth: []
-  /admin/recipes/{id}/publish:
-    post:
-      summary: Publish a recipe so it appears publicly and in discovery
-      description: Publish a recipe so it appears publicly and in discovery
-      operationId: post_admin_recipes_id_publish
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              description: 'path: id'
-      responses:
-        '200':
-          description: 200 recipe with is_published true
-      security:
-      - bearerAuth: []
-  /admin/recipes/{id}/unpublish:
-    post:
-      summary: Unpublish a recipe, removing it from the public site and discovery
-      description: Unpublish a recipe, removing it from the public site and discovery
-      operationId: post_admin_recipes_id_unpublish
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              description: 'path: id'
-      responses:
-        '200':
-          description: 200 recipe with is_published false
-      security:
-      - bearerAuth: []
   /auth/login:
     post:
-      summary: Admin sign-in; returns an opaque session token in the body
-      description: Admin sign-in; returns an opaque session token in the body
+      summary: Authenticate and return an opaque session token in the response body.
+      description: Authenticate and return an opaque session token in the response
+        body.
       operationId: post_auth_login
       parameters: []
       requestBody:
@@ -241,11 +20,11 @@ paths:
               description: '{ email, password }'
       responses:
         '200':
-          description: 200 { token, expires_at }; 401 generic error on bad credentials
+          description: '{ token, user }'
   /auth/logout:
     post:
-      summary: Revoke the current admin session token on the server
-      description: Revoke the current admin session token on the server
+      summary: Revoke the current session token on the server.
+      description: Revoke the current session token on the server.
       operationId: post_auth_logout
       parameters: []
       requestBody:
@@ -253,54 +32,30 @@ paths:
           application/json:
             schema:
               type: object
-              description: 'Authorization: Bearer <token>'
+              description: none (Bearer token)
       responses:
         '200':
-          description: 204 no content
+          description: 204 No Content
       security:
       - bearerAuth: []
-  /categories:
+  /me:
     get:
-      summary: List categories available for browsing
-      description: List categories available for browsing
-      operationId: get_categories
+      summary: Return the authenticated user's profile.
+      description: Return the authenticated user's profile.
+      operationId: get_me
       parameters: []
       responses:
         '200':
-          description: 200 array of categories
-  /recipes:
-    get:
-      summary: List/search published recipes with optional keyword (q), category,
-        difficulty and max total time filters
-      description: List/search published recipes with optional keyword (q), category,
-        difficulty and max total time filters
-      operationId: get_recipes
-      parameters: []
-      responses:
-        '200':
-          description: 200 array of recipe summaries (empty array when none match)
-  /recipes/{id}:
-    get:
-      summary: Get a single published recipe with ingredients, steps and photo URLs
-      description: Get a single published recipe with ingredients, steps and photo
-        URLs
-      operationId: get_recipes_id
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: 200 recipe detail; 404 when unpublished or missing
+          description: '{ user }'
+      security:
+      - bearerAuth: []
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
   schemas:
-    admin_user:
+    users:
       type: object
       properties:
         id:
@@ -310,6 +65,8 @@ components:
           type: string
         password_hash:
           type: string
+        is_active:
+          type: boolean
         created_at:
           type: string
           format: date-time
@@ -317,17 +74,18 @@ components:
       - id
       - email
       - password_hash
+      - is_active
       - created_at
-    admin_session:
+    sessions:
       type: object
       properties:
         id:
           type: string
           format: uuid
-        admin_user_id:
+        user_id:
           type: string
           format: uuid
-        token_hash:
+        token:
           type: string
         expires_at:
           type: string
@@ -335,136 +93,8 @@ components:
         revoked_at:
           type: string
           format: date-time
-        created_at:
-          type: string
-          format: date-time
       required:
       - id
-      - admin_user_id
-      - token_hash
+      - user_id
+      - token
       - expires_at
-      - created_at
-    category:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        slug:
-          type: string
-        created_at:
-          type: string
-          format: date-time
-      required:
-      - id
-      - name
-      - slug
-      - created_at
-    recipe:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        title:
-          type: string
-        slug:
-          type: string
-        short_description:
-          type: string
-        category_id:
-          type: string
-          format: uuid
-        difficulty:
-          type: string
-        prep_time_minutes:
-          type: integer
-        cook_time_minutes:
-          type: integer
-        servings:
-          type: integer
-        is_published:
-          type: boolean
-        search_vector:
-          type: string
-        created_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time
-      required:
-      - id
-      - title
-      - slug
-      - short_description
-      - difficulty
-      - prep_time_minutes
-      - cook_time_minutes
-      - servings
-      - is_published
-      - created_at
-      - updated_at
-    recipe_ingredient:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        recipe_id:
-          type: string
-          format: uuid
-        position:
-          type: integer
-        text:
-          type: string
-      required:
-      - id
-      - recipe_id
-      - position
-      - text
-    recipe_step:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        recipe_id:
-          type: string
-          format: uuid
-        position:
-          type: integer
-        instruction:
-          type: string
-      required:
-      - id
-      - recipe_id
-      - position
-      - instruction
-    recipe_photo:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        recipe_id:
-          type: string
-          format: uuid
-        s3_key:
-          type: string
-        content_type:
-          type: string
-        position:
-          type: integer
-        created_at:
-          type: string
-          format: date-time
-      required:
-      - id
-      - recipe_id
-      - s3_key
-      - content_type
-      - position
-      - created_at

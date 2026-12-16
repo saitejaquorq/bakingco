@@ -9,11 +9,9 @@ Pushes to `main` run `.github/workflows/deploy.yml`, which builds the API image 
 <!-- sdlc:auto:start environments -->
 | Name | Service | Runtime | Scaling | Environment |
 |---|---|---|---|---|
-| Web App (SPA) | S3 static hosting + CloudFront | Static React 19 build | CDN edge caching | dev |
-| Recipe API | FastAPI container | Python 3.12 / Uvicorn, FastAPI 0.115 | Single small instance for dev | dev |
-| Recipe Database | Amazon RDS for PostgreSQL | PostgreSQL 16 | Single instance for dev | dev |
-| Photo Storage | Amazon S3 | S3 bucket | Managed, durable object storage | dev |
-| CDN | Amazon CloudFront | Global edge network | Auto edge scaling | dev |
+| Frontend Host | Static SPA hosting | React build artifacts | CDN/static | dev |
+| API Service | Container service | FastAPI on Uvicorn | horizontal | dev |
+| Database | Managed PostgreSQL | PostgreSQL | vertical | dev |
 <!-- sdlc:auto:end environments -->
 
 <!-- sdlc:auto:start live -->
@@ -23,15 +21,10 @@ _Not deployed yet._
 <!-- sdlc:auto:start topology -->
 ```mermaid
 graph LR
-  n_Web_App__SPA_["Web App (SPA)<br/>S3 static hosting + CloudFront"]
-  n_Recipe_API["Recipe API<br/>FastAPI container"]
-  n_Recipe_Database["Recipe Database<br/>Amazon RDS for PostgreSQL"]
-  n_Photo_Storage["Photo Storage<br/>Amazon S3"]
-  n_CDN["CDN<br/>Amazon CloudFront"]
-  n_Web_App__SPA_ -->|"HTTPS"| n_CDN
-  n_CDN -->|"HTTPS"| n_Photo_Storage
-  n_Web_App__SPA_ -->|"HTTPS"| n_Recipe_API
-  n_Recipe_API -->|"TCP/TLS (PostgreSQL)"| n_Recipe_Database
-  n_Recipe_API -->|"HTTPS"| n_Photo_Storage
+  n_Frontend_Host["Frontend Host<br/>Static SPA hosting"]
+  n_API_Service["API Service<br/>Container service"]
+  n_Database["Database<br/>Managed PostgreSQL"]
+  n_Frontend_Host -->|"HTTPS"| n_API_Service
+  n_API_Service -->|"TCP/TLS"| n_Database
 ```
 <!-- sdlc:auto:end topology -->
