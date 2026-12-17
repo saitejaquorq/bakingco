@@ -1,50 +1,153 @@
 # Data Model
 
 <!-- sdlc:auto:start entities -->
-### users
+### admin_user
 
 | Field | Type | PK | FK | Nullable |
 |---|---|---|---|---|
 | id | uuid | True | — | False |
-| email | varchar | False | — | False |
-| password_hash | varchar | False | — | False |
-| is_active | boolean | False | — | False |
+| email | citext | False | — | False |
+| password_hash | text | False | — | False |
 | created_at | timestamptz | False | — | False |
 
-### sessions
+### session
+
+| Field | Type | PK | FK | Nullable |
+|---|---|---|---|---|
+| token | text | True | — | False |
+| admin_user_id | uuid | False | admin_user.id | False |
+| created_at | timestamptz | False | — | False |
+| expires_at | timestamptz | False | — | False |
+| revoked_at | timestamptz | False | — | True |
+
+### category
 
 | Field | Type | PK | FK | Nullable |
 |---|---|---|---|---|
 | id | uuid | True | — | False |
-| user_id | uuid | False | users.id | False |
-| token | varchar | False | — | False |
-| expires_at | timestamptz | False | — | False |
-| revoked_at | timestamptz | False | — | True |
+| name | text | False | — | False |
+| slug | text | False | — | False |
+| created_at | timestamptz | False | — | False |
+
+### recipe
+
+| Field | Type | PK | FK | Nullable |
+|---|---|---|---|---|
+| id | uuid | True | — | False |
+| title | text | False | — | False |
+| slug | text | False | — | False |
+| short_description | text | False | — | False |
+| category_id | uuid | False | category.id | True |
+| difficulty | text | False | — | False |
+| prep_time_minutes | integer | False | — | False |
+| cook_time_minutes | integer | False | — | False |
+| servings | integer | False | — | False |
+| is_published | boolean | False | — | False |
+| search_vector | tsvector | False | — | True |
+| created_at | timestamptz | False | — | False |
+| updated_at | timestamptz | False | — | False |
+
+### recipe_ingredient
+
+| Field | Type | PK | FK | Nullable |
+|---|---|---|---|---|
+| id | uuid | True | — | False |
+| recipe_id | uuid | False | recipe.id | False |
+| position | integer | False | — | False |
+| text | text | False | — | False |
+
+### recipe_step
+
+| Field | Type | PK | FK | Nullable |
+|---|---|---|---|---|
+| id | uuid | True | — | False |
+| recipe_id | uuid | False | recipe.id | False |
+| position | integer | False | — | False |
+| instruction | text | False | — | False |
+
+### recipe_photo
+
+| Field | Type | PK | FK | Nullable |
+|---|---|---|---|---|
+| id | uuid | True | — | False |
+| recipe_id | uuid | False | recipe.id | False |
+| s3_key | text | False | — | False |
+| position | integer | False | — | False |
+| content_type | text | False | — | False |
+| created_at | timestamptz | False | — | False |
 <!-- sdlc:auto:end entities -->
 
 <!-- sdlc:auto:start relationships -->
 | Source | Target | Type |
 |---|---|---|
-| users | sessions | one-to-many |
+| admin_user | session | one-to-many |
+| category | recipe | one-to-many |
+| recipe | recipe_ingredient | one-to-many |
+| recipe | recipe_step | one-to-many |
+| recipe | recipe_photo | one-to-many |
 <!-- sdlc:auto:end relationships -->
 
 <!-- sdlc:auto:start er-diagram -->
 ```mermaid
 erDiagram
-  users {
+  admin_user {
     uuid id PK
-    varchar email
-    varchar password_hash
-    boolean is_active
+    citext email
+    text password_hash
     timestamptz created_at
   }
-  sessions {
-    uuid id PK
-    uuid user_id FK
-    varchar token
+  session {
+    text token PK
+    uuid admin_user_id FK
+    timestamptz created_at
     timestamptz expires_at
     timestamptz revoked_at
   }
-  users ||--o{ sessions : "one-to-many"
+  category {
+    uuid id PK
+    text name
+    text slug
+    timestamptz created_at
+  }
+  recipe {
+    uuid id PK
+    text title
+    text slug
+    text short_description
+    uuid category_id FK
+    text difficulty
+    integer prep_time_minutes
+    integer cook_time_minutes
+    integer servings
+    boolean is_published
+    tsvector search_vector
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  recipe_ingredient {
+    uuid id PK
+    uuid recipe_id FK
+    integer position
+    text text
+  }
+  recipe_step {
+    uuid id PK
+    uuid recipe_id FK
+    integer position
+    text instruction
+  }
+  recipe_photo {
+    uuid id PK
+    uuid recipe_id FK
+    text s3_key
+    integer position
+    text content_type
+    timestamptz created_at
+  }
+  admin_user ||--o{ session : "one-to-many"
+  category ||--o{ recipe : "one-to-many"
+  recipe ||--o{ recipe_ingredient : "one-to-many"
+  recipe ||--o{ recipe_step : "one-to-many"
+  recipe ||--o{ recipe_photo : "one-to-many"
 ```
 <!-- sdlc:auto:end er-diagram -->

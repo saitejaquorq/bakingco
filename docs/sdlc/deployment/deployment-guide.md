@@ -9,9 +9,11 @@ Pushes to `main` run `.github/workflows/deploy.yml`, which builds the API image 
 <!-- sdlc:auto:start environments -->
 | Name | Service | Runtime | Scaling | Environment |
 |---|---|---|---|---|
-| Frontend Host | Static SPA hosting | React build artifacts | CDN/static | dev |
-| API Service | Container service | FastAPI on Uvicorn | horizontal | dev |
-| Database | Managed PostgreSQL | PostgreSQL | vertical | dev |
+| SPA Static Hosting | Amazon S3 + CloudFront | React 19 static build | CDN edge-cached, serverless | dev |
+| API Service | AWS (container/app runtime) | FastAPI 0.115 on Python 3.12 (Uvicorn) | Single small instance for dev, horizontally scalable | dev |
+| Database | Amazon RDS for PostgreSQL | PostgreSQL 16 | Single instance, vertical scaling | dev |
+| Photo Storage | Amazon S3 | S3 bucket | Managed, durable object storage | dev |
+| CDN | Amazon CloudFront | Global edge network | Managed edge caching | dev |
 <!-- sdlc:auto:end environments -->
 
 <!-- sdlc:auto:start live -->
@@ -21,10 +23,15 @@ _Not deployed yet._
 <!-- sdlc:auto:start topology -->
 ```mermaid
 graph LR
-  n_Frontend_Host["Frontend Host<br/>Static SPA hosting"]
-  n_API_Service["API Service<br/>Container service"]
-  n_Database["Database<br/>Managed PostgreSQL"]
-  n_Frontend_Host -->|"HTTPS"| n_API_Service
-  n_API_Service -->|"TCP/TLS"| n_Database
+  n_SPA_Static_Hosting["SPA Static Hosting<br/>Amazon S3 + CloudFront"]
+  n_API_Service["API Service<br/>AWS (container/app runtime)"]
+  n_Database["Database<br/>Amazon RDS for PostgreSQL"]
+  n_Photo_Storage["Photo Storage<br/>Amazon S3"]
+  n_CDN["CDN<br/>Amazon CloudFront"]
+  n_SPA_Static_Hosting -->|"HTTPS"| n_API_Service
+  n_API_Service -->|"TCP/TLS (5432)"| n_Database
+  n_API_Service -->|"HTTPS (S3 API)"| n_Photo_Storage
+  n_CDN -->|"HTTPS"| n_Photo_Storage
+  n_CDN -->|"HTTPS"| n_SPA_Static_Hosting
 ```
 <!-- sdlc:auto:end topology -->

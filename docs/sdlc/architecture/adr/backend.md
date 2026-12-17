@@ -1,8 +1,8 @@
 <!-- sdlc:auto:start adr -->
-# ADR-0002: Use FastAPI for Backend
+# ADR-0002: Use FastAPI 0.115 for Backend
 
 Status: Accepted  
-Date: 2026-12-16
+Date: 2026-12-17
 
 ## Context and Problem Statement
 
@@ -10,15 +10,15 @@ Which Backend technology does the project use? Decided in architecture v1.
 
 ## Considered Options
 
-- FastAPI
+- FastAPI 0.115
+- Flask
 - Django REST Framework
-- Express
 
 ## Decision Outcome
 
-Chosen option: FastAPI, because Default reference backend providing the HTTP API and session management.
+Chosen option: FastAPI 0.115, because FastAPI 0.115 is a lean, quick-to-build fit for this modest API: serve published recipes, run keyword search and filters, and give the single admin secure CRUD, publish/unpublish and photo upload endpoints with typed request/response validation.
 
 ## Consequences
 
-Async-first model requires care with blocking libraries.
+FastAPI is async-first; file uploads require python-multipart, and S3 access uses boto3. These are small, well-supported additions that keep the service lightweight.
 <!-- sdlc:auto:end adr -->
